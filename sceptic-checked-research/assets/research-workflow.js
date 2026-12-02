@@ -8,12 +8,14 @@
 // Fill in every <...> placeholder before running. Pass today's date as
 // args.date: workflow scripts could not call Date.now() or new Date().
 
+// FILL IN in `meta`: a short kebab-case name, a one-line description of the
+// question, and the three angles in a few words each. Keep `meta` a pure
+// literal with no comments or computed values inside it: the scripts that ran
+// had it that way.
 export const meta = {
-  // FILL IN: a short kebab-case name and a one-line description of the question.
   name: '<topic>-research',
   description: '<What is researched, for which project>; sceptic check',
   phases: [
-    // FILL IN: the three angles in a few words each.
     { title: 'Research', detail: '<angle 1>; <angle 2>; <angle 3>' },
     { title: 'Sceptic', detail: 're-check the claims the verdict rests on' },
   ],

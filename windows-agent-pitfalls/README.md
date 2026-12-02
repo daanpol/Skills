@@ -2,7 +2,7 @@
 
 Symptoms, causes and fixes for traps a coding agent hits on Windows 10 with PowerShell 5.1, Git Bash, a user folder with a space in its name and a project on Google Drive.
 
-- Source: written from one working session in November and December 2026; the numbers are from that session. Every item was hit there.
+- Source: written from one working session in November and December 2026; the numbers are from that session. Almost every item was hit there; two are PowerShell 5.1's documented behaviour.
 - No licence chosen yet.
 
 ## Install

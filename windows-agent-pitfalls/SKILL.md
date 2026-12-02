@@ -14,7 +14,7 @@ description: >
 
 # Windows agent pitfalls
 
-Every item below was hit in one working session on Windows 10 (PowerShell 5.1, Git Bash, a user folder with a space, a project on Google Drive). Each gives the symptom, the cause and the fix.
+These come from one working session on Windows 10 (PowerShell 5.1, Git Bash, a user folder with a space, a project on Google Drive). Almost all were hit there; the `2>&1` and `&&` items are PowerShell 5.1's documented behaviour, kept because they sit next to the quoting failures. Each gives the symptom, the cause and the fix.
 
 ## Checklist: before you commit and push
 
@@ -118,10 +118,8 @@ Details: the `port-ml-repo-windows` skill.
 
 ## Limits the owner must change
 
-An agent cannot raise its own permission mode or spending limit, and should not try through the UI. Tell the owner where the switch is and let them do it. In the session:
+An agent cannot raise its own permission mode or spending limit, and should not try through the UI. Tell the owner where the switch is and let them do it.
 
-- a spending cap was changed by the owner in the app;
-- the provider's monthly limit then refused the first task with an HTTP 400 naming the date it would return;
-- "allow all" was set by the owner in the mode picker.
+A provider's own usage limit can also refuse a task outright (for example an HTTP 400 that names the date the limit resets), whatever the local cap says.
 
 When a limit stops the work, say which limit, what the message said, and what the owner can do.

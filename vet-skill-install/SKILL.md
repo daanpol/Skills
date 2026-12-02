@@ -112,7 +112,7 @@ DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 npx -y skills@latest add <owner>/<repo> -g -a
 | `-a claude-code` | install for this agent only |
 | `-s <skill>` | install only the skill that was reviewed |
 | `--copy` | symbolic links need Windows Developer Mode |
-| `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1` | the CLI has install telemetry |
+| `DO_NOT_TRACK=1 DISABLE_TELEMETRY=1` | the CLI collects usage data; its README names these two variables as the way to switch that off |
 
 ### 8. Prove that what was installed is what was reviewed
 

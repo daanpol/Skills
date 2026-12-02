@@ -10,3 +10,4 @@ Skills for Claude Code (and other agents that read `SKILL.md`). Each folder is o
 | [vet-skill-install](vet-skill-install/) | Reviews a third-party skill from GitHub before `npx skills add`, installs it with explicit flags and telemetry off, and proves the installed copy matches the reviewed one. |
 | [windows-agent-pitfalls](windows-agent-pitfalls/) | Symptoms, causes and fixes for agent traps on Windows 10: PowerShell 5.1 quoting, git commits that silently fail, Python encoding, paths with spaces, symbolic links, cloud folders. |
 | [cross-session-handoff](cross-session-handoff/) | Writes a conversation from another session into the project's handoff file and research folder, then commits only its own files with a "Proof:" line. |
+| [handoff](handoff/) | Writes or updates `HANDOFF.md` in the project root at the end of a session (goal, progress, what worked, what didn't, next steps) so a fresh session can continue the work. |

@@ -29,7 +29,9 @@ c=402198e8082a71a7c9a6b48f90d75365592ea775; u=https://raw.githubusercontent.com/
 ```
 
 Compare the printed hashes with the table. Keep the downloads unchanged and make your own adapted copies next to them
-(`references/setup.md` §4).
+(`references/setup.md` §4; method A's loaders with `scripts/repoint_models.py`, method B's edits in
+`references/spatial-extend-method.md` §6). Those copies, and API prompts converted from them, are derived from the
+files above, so they are not included either; the edits are described in text instead.
 
 ## Credits
 
@@ -47,3 +49,4 @@ Compare the printed hashes with the table. Keep the downloads unchanged and make
 - **Video loading**: Kosinkadink, https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.
 
 No code from Geiru Context Suite or UltimateExtend is copied into this skill; it only describes what their nodes do.
+The two scripts in `scripts/` are this skill's own; they edit and queue workflow JSON, and contain none of it.

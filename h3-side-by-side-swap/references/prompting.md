@@ -1,8 +1,13 @@
 # Prompting the two-sided frame
 
 "The prompt becomes much more of an issue to get right, since it has to describe the whole thing: both sides and
-what goes in each" [post]. The structure below is read from the author's three piece prompts [wf]; the examples in §5
-are mine and have not been rendered [untested].
+what goes in each" [post]. The structure below is read from the author's three piece prompts [wf]; those three
+rendered as intended on the test machine (character from the sheet, no second split screen, the cut at `[Shot 2]`
+00:03.667 within 4 frames) [setup]. The examples in §5 are this skill's own and have not been rendered [untested].
+
+One finding from the test [setup]: piece 2's prompt puts a camera dip in its last 0.3 s ("At 00:08.400 … the camera
+dips slightly down"), and the drawn part nearly froze over those frames while the source moved. Those last 22 frames
+are carried into the next piece, so keep late events plain and check the end of each piece.
 
 ## Contents
 1. The structure H3 gets
@@ -133,6 +138,21 @@ updated to `[Shot 1], [Shot 2]`.
 The pastebin's tile prompt is short [wf]: it names the reference ("Use <Picture 1> as reference frames."), the
 character and place, and ties the pose to the other half ("The girl's pose, action and movements are the same as the
 man at left side."). It applies to the whole 1024-wide tile, which includes the frozen source half.
+
+The prompt used in the method B test follows the same pattern, with both halves described. It worked: the sheet's
+character on the right, the left half's action, timing and camera pan followed [setup]. But the facing direction was
+not copied: the source woman has her back to the camera, and the drawn character faced the camera (side-on with the
+turbo recipe), despite "from the same camera angle" [setup, by eye]. With a back or side view in the source, say the
+facing direction outright (e.g. "seen from behind, her back to the camera") [untested].
+
+```
+Use <Picture 1> as reference frames.
+The frame is split in two by a thin white vertical line. The left half shows third-person game footage of a woman in
+a red swimsuit and a blue visor standing at a white metal railing on a sunny beachfront patio, sipping a drink, with
+a woman in orange beside her. The right half shows the 3D game woman from <Picture 1>: <hair, face, outfit, props>,
+standing at a white metal railing on a sunny beachfront patio with palm trees, a beach street and the sea behind her.
+Her pose, action and movements are the same as the woman at left side, in sync, from the same camera angle.
+```
 
 A fuller version in the same spirit, for an original character [untested]:
 

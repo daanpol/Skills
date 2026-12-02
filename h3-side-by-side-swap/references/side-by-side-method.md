@@ -3,8 +3,9 @@
 Source: r/StableDiffusion post "Character swaps with H3, no LoRAs, no Viggle, no ..." by u/000TSC000, and the repo
 https://github.com/LucianoCirino/h3-side-by-side-chain (commit 402198e, 2 Dec 2026; no licence file). Everything
 marked [wf] was read from `assets/H3_side_by_side_ENDLESS.json` and `assets/H3_side_by_side_DEMO_3pieces.json`
-(not included: download them first, `assets/SOURCES.md`); [readme] / [post] are only the author's word. Nothing here
-had been run when this was written.
+(not included: download them first, `assets/SOURCES.md`); [readme] / [post] are only the author's word; [setup] was
+measured in a test on the test machine (2 Dec 2026, the 3-piece example through ENDLESS with the DEMO's starts, seeds
+and prompts; setup.md §5).
 
 ## Contents
 1. The canvas and the pin
@@ -67,11 +68,12 @@ node itself only builds the conditioning and an empty AV latent [code].
 - At `max`, refs are scaled to a 2048 px short edge (down only) and VAE-encoded; reference tokens ride through every
   step, so this costs time each step [code tooltip]. `match` scales them to the canvas area instead.
 - Picture 1 = character sheet: several angles of one character on one image. Unlike SCAIL-2 (which needs the sheet
-  cut up), H3's reference path takes the sheet whole [wf]; untested so far.
+  cut up), H3's reference path takes the sheet whole [wf]; that worked in the test with the 3088×2048 example sheet
+  [setup].
 - Picture 2 = background stills of **this** piece, stacked into one tall image. Optional [readme].
 - The model is FL2VA, but the conditioning node is Reference-to-Video. The author says Ref2VA works for this too
   [readme]; Pika describes its FL2VA adapter as being for text and first/last frames, its Ref2VA adapter for
-  references (Pika comfy README). Test both (setup.md, test 2).
+  references (Pika comfy README). Both worked in the test on piece 1, with no clear winner (setup.md §5, test 2).
 
 ## 4. ENDLESS, node by node
 
@@ -136,14 +138,18 @@ Same row three times [wf]. Differences from ENDLESS:
 - JOIN subgraph: two ImageBatch + two AudioConcat ("after") → CreateVideo 24 → SaveVideo `video/gta_side_by_side/joined`;
   192 + 187 + 170 = 549 frames = 22.875 s, the source's length [wf].
 - Piece videos go to `video/gta_side_by_side/piece1..3`.
-- All three pieces and both models stay in one prompt: heavier on RAM than ENDLESS, but no model reloads [untested].
+- All three pieces and both models stay in one prompt: heavier on RAM than ENDLESS, but no model reloads [untested;
+  the test ran the DEMO's pieces one by one through ENDLESS instead].
 
 ## 6. Outputs on disk
 
 | What | Path under the server's output folder |
 |---|---|
-| chain latents (ENDLESS) | `h3_side_by_side/clip_00001.safetensors`, `..._00002` … (video + audio latent; 24 × 57 × 80 × 92 values, so ~40 MB per 192-frame piece if stored as float32) |
-| piece videos | `video/h3_side_by_side/piece_*.mp4` (ENDLESS), `video/gta_side_by_side/piece1..3`, `joined` (DEMO) |
+| chain latents (ENDLESS) | `h3_side_by_side/clip_00001.safetensors`, `..._00002` … (video + audio latent; 40,356,056 bytes for a 192-frame piece [setup]) |
+| piece videos | `video/h3_side_by_side/piece_*.mp4` (ENDLESS), `video/gta_side_by_side/piece1..3`, `joined` (DEMO); `scripts/run_piece.py` adds `video/<chain>/full_canvas_NN_*.mp4` |
+
+Measured in the test [setup]: piece videos are h264 1472×832 at ~11 Mb/s with AAC stereo 44.1 kHz; full canvases
+1472×1280 at ~15.6 Mb/s.
 
 The output folder is the server's: a desktop ComfyUI writes to its own output folder, the headless server to the
 folder it was started with (`comfy_server.py start 8189 <server out>`). A chain's latents live there, so render one
@@ -164,7 +170,8 @@ piece's kept span [wf]. The generated audio latent is still carried and held in 
 Copy them to ComfyUI's input folder top level (the loaders don't list subfolders [readme]); through the API that means
 `POST /upload/image` for each. `example_outputs/demo_3pieces_joined.mp4` (30.8 MB) has the workflow embedded.
 `docs/` shows the source, each render with the original on top, the joins and the final crop (diagram text read by
-OCR: piece 1 = source frames 0–191, piece 2 = 170–361, piece 3 = 340–531, the ENDLESS example).
+OCR: piece 1 = source frames 0–191, piece 2 = 170–361, piece 3 = 340–531, the ENDLESS example; the strips of the
+repo's piece renders match the source from frames 0, 170 and 340 [setup]).
 
 ## 8. Post vs workflow
 

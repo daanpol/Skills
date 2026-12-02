@@ -18,6 +18,7 @@ noise and drozbay's native H3 latent masks (credits in its README).
 8. The MT VAE: where it matters
 9. Fixing a bad span
 10. Claimed results
+11. Measured on the test machine
 
 ## 1. Why chain in latent space
 
@@ -72,11 +73,14 @@ values: on, strength 1.0, linear, skip_first on (latent 0 stays clean for the ke
   node only moves share between **keystone** and **carried frames**, on 13 "lighting" blocks (31–33, 36–44, 47) that
   were found to carry brightness [code, readme].
 - `balance` 20 = each keystone token counts 20×; with `take_from` = context slice that ends up about 4× the
-  keystone's normal attention (max ~6×), ~5–10 % slower. `whole pie` takes from everything: about 8×, near free, holds
-  less well [code tooltip].
+  keystone's normal attention (max ~6×), ~5–10 % slower [code tooltip]. On the test machine: 4.3× (1.7 % → 7.4 %) on
+  piece 2 and 5.5× (2.0 % → 10.8 %) on piece 3, and **~38 % slower per step** than piece 1, because its 13 blocks also
+  leave sparse attention [setup]. `whole pie` takes from everything: about 8×, near free, holds less well [code
+  tooltip].
 - Wire it last on the model line before the guider, with Keystone's `av_latent` into `latent` [readme, wf].
 - Memory: it splits heads into groups and follows KJ's `head_chunks` when set (else 4). On the author's 16 GB card,
-  4 ran out of memory on a 209-frame piece, 14 fitted [readme]. On 32 GB start at 14, try lower only if faster.
+  4 ran out of memory on a 209-frame piece, 14 fitted [readme]. On the 32 GB test machine 14 fitted at 192 and 209
+  frames [setup]; 4 was not tried.
 
 **Which attention it uses** [code]: it replaces the attention forward on its 13 blocks only, and picks a route from
 what was there before:
@@ -91,14 +95,14 @@ what was there before:
 first doubled render times. That change is upstream now: Geiru 1.1.16 ("faster on PyTorch attention where flash is
 available", 1 Dec 2026), credited in the code to "claudia (TSC)" [code, commit log]. On Windows nothing needs
 changing: Windows PyTorch builds have no flash kernel, and with KJ's Sage patch in the line it takes the Sage route;
-the original setup had sageattention 2.2.0 and no flash-attn [setup]. Watch the console the first time: it names the
-route and the
-keystone's real share.
+the original setup had sageattention 2.2.0 and no flash-attn [setup]. The console names the route and the keystone's
+real share; in the test it said `[Geiru Keystone Attention] balanced attention: Sage` and that the sparse blocks stay
+sparse except its 13 [setup].
 
 **Caveat** (the side-by-side author, in Geiru PR #10): in a side by side, Keystone Attention counts every held token
 as carried context, the pinned strip in every frame included, so the keystone is balanced against the guide footage
-too. Not changed upstream. If the bottom follows the top's motion less well from piece 2 on, try `take_from` whole
-pie or a lower balance on one piece [untested].
+too. Not changed upstream. Not seen in the 3-piece test (troubleshooting.md §2). If the bottom follows the top's
+motion less well from piece 2 on, try `take_from` whole pie or a lower balance on one piece [untested].
 
 ## 6. Counter, Save / Load Latent, Trim
 
@@ -136,11 +140,13 @@ decoder (439 of 440 tensors) and `post_quant_conv` differ [setup]. So:
   37.45 vs 33.57 dB PSNR after 3 encode/decode trips) does **not** apply to the chain itself. It applies to anything
   that decodes and re-encodes: a pixel-level splice fix (§9), method B chained by frames, or other packs that continue
   from decoded frames.
-- Its decoder may still look better on the final decode. Cheap A/B: decode the same saved piece latent with stock
-  fp16, MT and the workflow's int8 VAE; no resampling needed [untested].
+- By measurement its decoder is no better. Decoding piece 1's saved latent on the test machine [setup]: int8 and stock
+  fp16 give the same picture (39 dB apart, same sharpness; strip vs source 26.14 / 26.15 dB) and int8 is faster (30 vs
+  50 s); MT is 0.35 dB closer to the source in the strip but softer (Laplacian variance −12 %) and 1.2 luma brighter.
+  Keep int8.
 - The workflows name `minimax_h3_video_vae_int8_convrot`. The original setup's file of that name (3,171,670,912
-  bytes) is a different build from Comfy-Org's current one (2.81 GB) [setup]; check which one you have. Use one VAE
-  for encoding within a chain; the MT file (encoder = stock fp16) is the natural single choice to test.
+  bytes) is a different build from Comfy-Org's current one (2.81 GB) [setup]; check which one you have. That build
+  encoded and decoded the whole test chain without trouble [setup]. Use one VAE for encoding within a chain.
 
 ## 9. Fixing a bad span
 
@@ -161,3 +167,18 @@ decoder (439 of 440 tensors) and `post_quant_conv` differ [setup]. So:
   over 30 clips about −9 %.
 - All Geiru tests used `minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_resized_avg_rank_64_bf16`; other turbos may
   hold the frames differently.
+
+## 11. Measured on the test machine (3-piece example, FL2VA + Flex FL2VA, 2 Dec 2026) [setup]
+
+| Check | Result |
+|---|---|
+| Console, pieces 2 and 3 | Context held latents 0..6 = the previous piece's last 22 frames; Context Noise {1: 1.0 … 5: 0.2}; Keystone "source clip 1 loaded from `<chain folder>`"; Keystone Attention route Sage |
+| Held frames across a join | decode the same in both pieces: 37–38 dB PSNR (author's renders 33–34) |
+| Strip on pieces 2 and 3 | not redrawn: 24.4–24.5 dB vs the source, as on piece 1 |
+| Mean luma of the drawn part | 89.0 / 88.9 / 88.5 (−0.6 %); across joins −0.6 and −0.6 (last 12 frames vs first 12 kept); relative to the source box, which gets brighter, −4.8 % (author's renders −6.5 %) |
+| Saved latents | `clip_00001.safetensors` 40,356,056 bytes: video (1, 24, 57, 80, 92), audio (1, 32, 2, 320); 209 frames: (1, 24, 62, 80, 92) |
+| Re-decoding a saved latent | Geiru Load Latent (`stock_format` on) → LTXVSeparateAVLatent → VAEDecode works with stock nodes (used for the VAE comparison in §8) |
+
+How these were measured: frames read with OpenCV from the full-canvas and cropped videos; PSNR against the source
+(placed in the strip the way the workflow does) and between the 22 held frames of neighbouring pieces; mean luma
+(Rec. 709 weights) of the drawn part per frame.
